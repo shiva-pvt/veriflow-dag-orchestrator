@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veriflow-dag-orchestrator"
+version = "1.0.0"
+description = "Deterministic typed DAG workflow orchestrator with Kahn cycle detection, parallel topological layers, and retry policies."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Gnanashiva K P (@shiva-pvt)" }]
+
+[tool.setuptools.packages.find]
+where = ["src"]
