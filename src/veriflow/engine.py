@@ -111,6 +111,22 @@ class WorkflowDAG:
         return results
 
     @staticmethod
+    def summarize(results: dict[str, NodeResult]) -> dict[str, Any]:
+        """Returns aggregate execution counts and total task duration in ms."""
+        counts = {"SUCCEEDED": 0, "FAILED": 0, "SKIPPED": 0}
+        total_ms = 0.0
+        for res in results.values():
+            counts[res.status] = counts.get(res.status, 0) + 1
+            total_ms += res.duration_ms
+        return {
+            "total": len(results),
+            "succeeded": counts["SUCCEEDED"],
+            "failed": counts["FAILED"],
+            "skipped": counts["SKIPPED"],
+            "total_duration_ms": round(total_ms, 3),
+        }
+
+    @staticmethod
     def _execute_node(node: TaskNode, upstream: dict[str, Any]) -> NodeResult:
         started = time.perf_counter()
         last_error: str | None = None

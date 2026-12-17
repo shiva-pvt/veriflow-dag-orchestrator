@@ -42,6 +42,17 @@ class TestWorkflowDAG(unittest.TestCase):
         self.assertEqual(res["fail_step"].status, "FAILED")
         self.assertEqual(res["downstream"].status, "SKIPPED")
 
+    def test_summarize_run(self) -> None:
+        dag = WorkflowDAG()
+        dag.add_task("ok", lambda _: 42)
+        dag.add_task("bad", lambda _: 1 / 0)
+        dag.add_task("blocked", lambda _: 0, deps=("bad",))
+        summary = WorkflowDAG.summarize(dag.run())
+        self.assertEqual(summary["total"], 3)
+        self.assertEqual(summary["succeeded"], 1)
+        self.assertEqual(summary["failed"], 1)
+        self.assertEqual(summary["skipped"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
