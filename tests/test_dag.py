@@ -53,6 +53,14 @@ class TestWorkflowDAG(unittest.TestCase):
         self.assertEqual(summary["failed"], 1)
         self.assertEqual(summary["skipped"], 1)
 
+    def test_to_mermaid_export(self) -> None:
+        dag = WorkflowDAG()
+        dag.add_task("extract", lambda _: 1)
+        dag.add_task("load", lambda _: 2, deps=("extract",))
+        diagram = dag.to_mermaid()
+        self.assertIn("flowchart TD", diagram)
+        self.assertIn("extract --> load", diagram)
+
 
 if __name__ == "__main__":
     unittest.main()

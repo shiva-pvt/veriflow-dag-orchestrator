@@ -85,6 +85,17 @@ class WorkflowDAG:
             raise CycleDetectedError("Workflow graph contains at least one cycle")
         return layers
 
+    def to_mermaid(self) -> str:
+        """Exports the workflow graph as a Mermaid flowchart."""
+        lines = ["flowchart TD"]
+        for name in sorted(self.nodes):
+            node = self.nodes[name]
+            if not node.deps:
+                lines.append(f"  {name}")
+            for dep in node.deps:
+                lines.append(f"  {dep} --> {name}")
+        return "\n".join(lines)
+
     def run(self, *, max_workers: int = 4) -> dict[str, NodeResult]:
         layers = self.topological_layers()
         results: dict[str, NodeResult] = {}
