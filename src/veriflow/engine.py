@@ -85,6 +85,23 @@ class WorkflowDAG:
             raise CycleDetectedError("Workflow graph contains at least one cycle")
         return layers
 
+    def downstream_of(self, task_name: str) -> list[str]:
+        """Returns sorted transitive dependent task names for a given task."""
+        if task_name not in self.nodes:
+            raise KeyError(f"Unknown task '{task_name}'")
+        dependents: dict[str, list[str]] = defaultdict(list)
+        for name, node in self.nodes.items():
+            for dep in node.deps:
+                dependents[dep].append(name)
+        seen: set[str] = set()
+        queue = deque(dependents[task_name])
+        while queue:
+            curr = queue.popleft()
+            if curr not in seen:
+                seen.add(curr)
+                queue.extend(dependents[curr])
+        return sorted(seen)
+
     def to_mermaid(self) -> str:
         """Exports the workflow graph as a Mermaid flowchart."""
         lines = ["flowchart TD"]

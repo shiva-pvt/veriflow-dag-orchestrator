@@ -61,6 +61,14 @@ class TestWorkflowDAG(unittest.TestCase):
         self.assertIn("flowchart TD", diagram)
         self.assertIn("extract --> load", diagram)
 
+    def test_downstream_of_transitive_dependents(self) -> None:
+        dag = WorkflowDAG()
+        dag.add_task("a", lambda _: 1)
+        dag.add_task("b", lambda _: 2, deps=("a",))
+        dag.add_task("c", lambda _: 3, deps=("b",))
+        self.assertEqual(dag.downstream_of("a"), ["b", "c"])
+        self.assertEqual(dag.downstream_of("c"), [])
+
 
 if __name__ == "__main__":
     unittest.main()
